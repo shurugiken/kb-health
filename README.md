@@ -9,7 +9,7 @@ project's `docs/` tree, or a wiki.
 
 ## What it does
 
-`kb_health_check.py` reads every `.md` file under a folder, sends them to an
+`kb_health_check.py` reads the `.md` files under a folder, sends them to an
 Anthropic model in one request, and writes a Markdown report covering:
 
 - Contradictions between or within notes
@@ -23,7 +23,7 @@ Anthropic model in one request, and writes a Markdown report covering:
 
 ## Install
 
-No third-party dependencies. Python 3.9+ standard library only.
+No third-party dependencies. Python 3.10+ standard library only.
 
 ```bash
 git clone https://github.com/shurugiken/kb-health
@@ -46,14 +46,14 @@ a missing-page concept):
 python kb_health_check.py examples/vault
 ```
 
-See [examples/sample-report.md](examples/sample-report.md) for the report that
-command produces.
+See [examples/sample-report.md](examples/sample-report.md) for a saved report. Your
+run will be worded differently, because it asks the model again.
 
 ### Options
 
 | Flag | Default | Meaning |
 |---|---|---|
-| `vault` | — | folder of Markdown notes to audit (required) |
+| `vault` |   | folder of Markdown notes to audit (required) |
 | `-o`, `--output` | `kb-health-report.md` | where to write the report |
 | `-m`, `--model` | `claude-sonnet-4-6` | Anthropic model id |
 | `--glob` | `*.md` | filename pattern to match (recursive) |
@@ -69,7 +69,7 @@ command produces.
 3. Make one Anthropic API call (stdlib `urllib`, no SDK).
 4. Write the model's report to disk.
 
-A run over roughly 40 notes (~220k characters) costs about $0.30–0.50 on Sonnet.
+A run over roughly 40 notes (~220k characters) costs about $0.30 to $0.50 on Sonnet.
 For a larger base, lower `--max-chars` and run it over subfolders, or raise it on
 a model with a bigger context window.
 
@@ -81,8 +81,20 @@ vague attribution) with rewrite rules. When present, the linter flags note prose
 that violates it. Pass `--no-writing-rules` to skip it, or `--writing-rules
 PATH` to supply your own.
 
+## Current limitations
+
+- It stops adding notes at `--max-chars`. The last note can be cut off and later ones are left out.
+- Notes are sent to the Anthropic API, so even the demo needs an API key. Do not point it at notes you would not send to an outside service.
+- Files it cannot read are skipped, and the report does not mention them.
+- The findings come from a model and nothing double-checks them. Read the cited notes before you change anything.
+
+## What's next
+
+- Say in the report which note was the last one included.
+- List skipped files in the report.
+
 ## License
 
-MIT — see [LICENSE](LICENSE). `writing-rules.md` is adapted from Wikipedia's
+MIT. See [LICENSE](LICENSE). `writing-rules.md` is adapted from Wikipedia's
 "Signs of AI writing" and WikiProject AI Cleanup pages, used under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
